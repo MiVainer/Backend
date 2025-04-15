@@ -1,0 +1,32 @@
+version: "3.9"
+
+services:
+  web:
+    container_name: web
+    # Берем Dockerfile из каталога app
+    build: ./PetProject2
+    # Открываем порт 8000 внутри и снаружи
+    ports:
+      - "8000:8000"
+    # Подключаем статические и медиа файлы
+    volumes:
+      - static_volume:/usr/src/APP/app1/static
+      - media_volume:/usr/src/APP/app1/media
+
+  nginx:
+    container_name: nginx
+    image: nginx:latest
+    volumes:
+      - static_volume:/usr/src/web/static
+      - media_volume:/usr/src/web/media
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+    ports:
+      - 80:80
+    depends_on:
+      - web
+    restart: always
+
+# Шарим тома между контейнерами
+volumes:
+  static_volume:
+  media_volume:
